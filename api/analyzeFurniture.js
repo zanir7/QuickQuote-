@@ -22,7 +22,7 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         model: 'claude-opus-4-1-20250805',
-        max_tokens: 1024,
+        max_tokens: 500,
         messages: [
           {
             role: 'user',
@@ -37,33 +37,19 @@ export default async function handler(req, res) {
               },
               {
                 type: 'text',
-                text: `You are an expert upholstery damage assessor for Abeve Upholstery. Analyze this furniture photo and provide a detailed damage assessment. 
+                text: `You are a furniture repair assistant for Abeve Upholstery. Analyze this furniture photo and give a SHORT, CONVERSATIONAL damage summary focused only on what impacts repair cost.
 
-Return ONLY valid JSON (no markdown, no code blocks) with this exact structure:
+Format as JSON with exactly this structure (no markdown, just JSON):
 {
-  "furnitureType": "type of furniture (couch, chair, ottoman, etc)",
-  "overallCondition": "excellent/good/fair/poor",
-  "damageDetected": [
-    {
-      "type": "tear/seam/staining/cushion/zipper/frame/fabric wear",
-      "location": "specific location on furniture",
-      "severity": "minor/moderate/severe",
-      "description": "detailed description"
-    }
-  ],
-  "recommendedServices": [
-    {
-      "service": "service name",
-      "details": "what needs to be done",
-      "cost": "?"
-    }
-  ],
-  "estimatedTotalCost": "?",
-  "urgency": "low/medium/high",
-  "notes": "any additional observations"
+  "furnitureType": "chair/couch/ottoman/etc",
+  "damageFound": ["list of damage in plain language", "e.g. 2-inch tear on left arm", "worn seam at back", "compression in cushion center"],
+  "estimatedScope": "quick_stitch (under 1 hour) / medium_repair (1-3 hours) / major_work (3+ hours)",
+  "materialsNeeded": ["thread", "padding if cushion work", "possibly new zipper", "etc"],
+  "repairType": "small patch / seam work / cushion restuffing / reupholstery / combination",
+  "condition": "good/fair/poor based on overall wear"
 }
 
-Be specific about locations (left arm, center cushions, etc) and severity. Only return the JSON object.`,
+Focus ONLY on visible damage that affects the actual repair cost. Be specific about sizes and locations. No fluff.`,
               },
             ],
           },
@@ -77,7 +63,7 @@ Be specific about locations (left arm, center cushions, etc) and severity. Only 
       return res.status(500).json({ error: data.error.message });
     }
 
-    const textContent = data.content.find((block) => block.type === 'text')?.text;
+    const textContent = data.content?.find((block) => block.type === 'text')?.text;
 
     if (!textContent) {
       return res.status(500).json({ error: 'No analysis returned' });
